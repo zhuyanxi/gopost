@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>GoPost UI Preview</title>
+<style>
+  :root{
+    --bg:#eceef2; --surface:#ffffff; --surface2:#f6f7f9; --border:#d9dce2;
+    --text:#1d2027; --muted:#8a909c; --accent:#4f6ef7; --accent-soft:#e8ecff;
+    --success:#1a9e6b; --danger:#e5484d; --radius:8px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--text);font-size:13px;-webkit-font-smoothing:antialiased}
+  .window{width:1280px;height:820px;margin:0 auto;background:var(--surface);
+    border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:0 24px 70px rgba(20,25,45,.22);display:flex;flex-direction:column}
+  .titlebar{height:44px;flex:0 0 44px;display:flex;align-items:center;padding:0 16px;gap:14px;
+    background:var(--surface2);border-bottom:1px solid var(--border)}
+  .lights{display:flex;gap:8px}
+  .lights i{width:12px;height:12px;border-radius:50%;display:block}
+  .lights .r{background:#ff5f57}.lights .y{background:#febc2e}.lights .g{background:#28c840}
+  .titlebar .ttl{flex:1;text-align:center;color:var(--muted);font-size:12px;font-weight:600}
+  .topbar{height:52px;flex:0 0 52px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--border)}
+  .brand{font-size:16px;font-weight:700;flex:1;letter-spacing:.3px}
+  .brand b{color:var(--accent)}
+  .btn{border:1px solid var(--border);background:var(--surface);border-radius:6px;padding:7px 13px;font-size:12px;cursor:pointer;color:var(--text)}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+  .btn.mini{padding:5px 12px}
+  .body{flex:1;display:flex;min-height:0}
+  .sidebar{width:250px;flex:0 0 250px;border-right:1px solid var(--border);display:flex;flex-direction:column;padding:10px;gap:6px;background:var(--surface2)}
+  .cap{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1.2px;padding:6px 6px 4px}
+  .list{flex:1;overflow:hidden}
+  .row{padding:8px 10px;border-radius:6px;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row.sel{background:var(--accent-soft)}
+  .row .grow{flex:1;overflow:hidden;text-overflow:ellipsis}
+  .row.coll{font-weight:600;color:#333846}
+  .row.coll.sel{color:var(--accent)}
+  .row .pf{font-size:9px;text-transform:uppercase;color:var(--muted);font-weight:700;width:56px;flex:0 0 56px}
+  .row.active{background:var(--accent-soft)}
+  .badge{font-size:9px;color:var(--muted)}
+  .main{flex:1;display:flex;flex-direction:column;min-width:0}
+  .tabs{display:flex;gap:4px;padding:10px 14px;border-bottom:1px solid var(--border)}
+  .tab{padding:7px 16px;border-radius:6px;font-size:12px;color:var(--muted);font-weight:600}
+  .tab.on{background:var(--accent);color:#fff}
+  .content{flex:1;display:flex;flex-direction:column;min-height:0;padding:10px 14px;gap:10px}
+  .reqhead{display:flex;gap:8px;align-items:center}
+  .nameinput{flex:1;border:1px solid var(--border);border-radius:6px;padding:8px 10px;color:var(--text);background:var(--surface);font-size:13px}
+  .protos{display:flex;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+  .protos span{padding:7px 11px;font-size:11px;color:var(--muted);border-right:1px solid var(--border)}
+  .protos span.on{background:var(--accent);color:#fff;font-weight:600}
+  .protos span:last-child{border-right:0}
+  .split{flex:1;display:flex;min-height:0;border-top:1px solid var(--border);padding-top:10px}
+  .editor,.resp{flex:1;overflow:hidden;padding-right:12px}
+  .resp{border-left:1px solid var(--border);padding:0 0 0 12px}
+  .secttitle{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1px;margin:12px 0 6px}
+  .urlrow{display:flex;gap:6px;align-items:center}
+  .method{border:1px solid var(--border);border-radius:6px;padding:8px 9px;font-size:11px;font-weight:700;color:var(--success);background:var(--surface)}
+  .url{flex:1;border:1px solid var(--border);border-radius:6px;padding:8px 10px;color:var(--text);font-size:12px}
+  .kv{border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:4px}
+  .kv .line{display:flex;border-bottom:1px solid var(--border);font-size:11px}
+  .kv .line:last-child{border-bottom:0}
+  .kv .line span{padding:6px 8px;flex:1}
+  .kv .line .k{color:var(--muted);border-right:1px solid var(--border);flex:0 0 40%}
+  .kv .line .v{font-family:ui-monospace,Menlo,monospace;font-size:11px}
+  .kvhead{display:flex;background:var(--surface2);font-size:10px;color:var(--muted);font-weight:700}
+  .kvhead span{padding:5px 8px;flex:1;border-right:1px solid var(--border)}
+  .kvhead .k{flex:0 0 40%}
+  .code{background:#1e222b;color:#d6deeb;border-radius:6px;padding:12px;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1.6;white-space:pre;overflow:hidden}
+  .code .key{color:#82aaff}.code .str{color:#c3e88d}.code .num{color:#f78c6c}
+  .resp .code{max-height:340px}
+  .resp-status{display:flex;gap:16px;align-items:center;margin:4px 0 10px}
+  .pill{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700}
+  .pill.ok{background:#e3f6ee;color:var(--success)}
+  .pill.err{background:#fdecec;color:var(--danger)}
+  .meta{font-size:11px;color:var(--muted)}
+  .statusbar{height:30px;flex:0 0 30px;border-top:1px solid var(--border);display:flex;align-items:center;padding:0 16px;font-size:11px;color:var(--muted);background:var(--surface2)}
+  .statusbar .dot{width:7px;height:7px;border-radius:50%;background:var(--success);margin-right:7px}
+  .hint{color:var(--accent)}
+  .hdr-grid{display:flex;flex-direction:column;gap:2px}
+  .hdr-grid div{display:flex;font-size:11px;border-bottom:1px dotted var(--border);padding:3px 0}
+  .hdr-grid .k{width:150px;color:var(--muted);flex:0 0 150px}
+  .envcard{border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:10px}
+  .envcard h4{font-size:12px;margin-bottom:8px}
+  .seg{display:inline-flex;border:1px solid var(--border);border-radius:6px;overflow:hidden}
+  .seg span{padding:6px 14px;font-size:11px;border-right:1px solid var(--border);color:var(--muted)}
+  .seg span.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
+  .seg span:last-child{border-right:0}
+</style>
+</head>
+<body>
+<div class="window">
+  <div class="titlebar">
+    <div class="lights"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+    <div class="ttl">GoPost - API Client</div>
+  </div>
+  <div class="topbar">
+    <div class="brand"><b>Go</b>Post</div>
+    <button class="btn">New Collection</button>
+    <button class="btn">Import Spec</button>
+  </div>
+  <div class="body">
+    <div class="sidebar">
+      <div class="cap">COLLECTIONS</div>
+      <div class="list">
+        <div class="row coll sel">Pet Store API <span class="badge">↓</span></div>
+        <div class="row coll">Internal Services</div>
+      </div>
+      <div class="cap">REQUESTS</div>
+      <div class="list" id="reqlist"></div>
+      <button class="btn primary mini">+ New Request</button>
+    </div>
+    <div class="main">
+      <div class="tabs">
+        <div class="tab on" data-tab="request">Request</div>
+        <div class="tab" data-tab="history">History</div>
+        <div class="tab" data-tab="env">Environments</div>
+      </div>
+      <div class="content" id="content"></div>
+    </div>
+  </div>
+  <div class="statusbar"><span class="dot"></span><span id="status">Ready  |  HTTP 200 in 180ms</span></div>
+</div>
+
+<script>
+const requests = [
+  {p:'HTTP', n:'List pets', on:true, sel:true},
+  {p:'HTTP', n:'Create pet'},
+  {p:'WS',   n:'Echo socket'},
+  {p:'GRPC', n:'GetUser'},
+  {p:'MCP',  n:'List MCP tools'},
+];
+document.getElementById('reqlist').innerHTML = requests.map(r=>
+  `<div class="row ${r.sel?'active':''}"><span class="pf">${r.p}</span><span class="grow">${r.n}</span></div>`).join('');
+
+const views = {
+  http: `
+    <div class="reqhead">
+      <input class="nameinput" value="List pets" />
+      <div class="protos"><span class="on">HTTP</span><span>WebSocket</span><span>gRPC</span><span>MCP</span></div>
+      <button class="btn">Save</button><button class="btn">Delete</button>
+    </div>
+    <div class="split">
+      <div class="editor">
+        <div class="secttitle">REQUEST</div>
+        <div class="urlrow">
+          <div class="method">GET</div>
+          <div class="url">{{baseUrl}}/pets</div>
+          <button class="btn primary">Send</button>
+        </div>
+        <div class="secttitle">HEADERS</div>
+        <div class="kv">
+          <div class="kvhead"><span class="k">Key</span><span>Value</span></div>
+          <div class="line"><span class="k">Accept</span><span class="v">application/json</span></div>
+          <div class="line"><span class="k">X-Api-Key</span><span class="v">{{apiKey}}</span></div>
+        </div>
+        <div class="secttitle">QUERY PARAMS</div>
+        <div class="kv">
+          <div class="kvhead"><span class="k">Key</span><span>Value</span></div>
+          <div class="line"><span class="k">limit</span><span class="v">20</span></div>
+          <div class="line"><span class="k">status</span><span class="v">available</span></div>
+        </div>
+        <div class="secttitle">BODY · none</div>
+      </div>
+      <div class="resp">
+        <div class="secttitle">RESPONSE</div>
+        <div class="resp-status"><span class="pill ok">200 OK</span><span class="meta">180ms</span><span class="meta">1.2 KB</span></div>
+        <div class="secttitle">HEADERS</div>
+        <div class="hdr-grid">
+          <div><span class="k">content-type</span><span>application/json; charset=utf-8</span></div>
+          <div><span class="k">x-request-id</span><span>req_8f2c91a7</span></div>
+        </div>
+        <div class="secttitle">BODY</div>
+        <div class="code">[
+  {
+    <span class="key">"id"</span>: <span class="num">101</span>,
+    <span class="key">"name"</span>: <span class="str">"Fluffy"</span>,
+    <span class="key">"category"</span>: <span class="str">"cat"</span>,
+    <span class="key">"status"</span>: <span class="str">"available"</span>
+  },
+  {
+    <span class="key">"id"</span>: <span class="num">102</span>,
+    <span class="key">"name"</span>: <span class="str">"Rex"</span>,
+    <span class="key">"category"</span>: <span class="str">"dog"</span>,
+    <span class="key">"status"</span>: <span class="str">"available"</span>
+  }
+]</div>
+      </div>
+    </div>`,
+  grpc: `
+    <div class="reqhead">
+      <input class="nameinput" value="GetUser" />
+      <div class="protos"><span>HTTP</span><span>WebSocket</span><span class="on">gRPC</span><span>MCP</span></div>
+      <button class="btn">Save</button><button class="btn">Delete</button>
+    </div>
+    <div class="split">
+      <div class="editor">
+        <div class="secttitle">SERVER</div>
+        <div class="urlrow"><div class="url">localhost:50051</div><button class="btn primary">Invoke</button></div>
+        <div class="secttitle">METHOD</div>
+        <div class="kv"><div class="line"><span class="k">Service</span><span class="v">user.v1.UserService</span></div>
+        <div class="line"><span class="k">Method</span><span class="v">GetUser</span></div></div>
+        <div class="secttitle">METADATA</div>
+        <div class="kv"><div class="kvhead"><span class="k">Key</span><span>Value</span></div>
+        <div class="line"><span class="k">authorization</span><span class="v">Bearer {{token}}</span></div></div>
+        <div class="secttitle">JSON REQUEST BODY</div>
+        <div class="code">{
+  <span class="key">"user_id"</span>: <span class="str">"u-1001"</span>
+}</div>
+      </div>
+      <div class="resp">
+        <div class="secttitle">RESPONSE</div>
+        <div class="resp-status"><span class="pill ok">OK</span><span class="meta">reflection</span><span class="meta">92ms</span></div>
+        <div class="secttitle">BODY</div>
+        <div class="code">{
+  <span class="key">"user"</span>: {
+    <span class="key">"id"</span>: <span class="str">"u-1001"</span>,
+    <span class="key">"name"</span>: <span class="str">"Ada Lovelace"</span>,
+    <span class="key">"email"</span>: <span class="str">"ada@example.com"</span>,
+    <span class="key">"role"</span>: <span class="str">"ADMIN"</span>
+  }
+}</div>
+      </div>
+    </div>`,
+  history: `
+    <div class="secttitle">RECENT EXECUTIONS <span style="float:right">Clear</span></div>
+    <div class="kv" style="margin-top:6px">
+      <div class="line"><span class="k">List pets <span class="badge">HTTP</span></span><span class="v">200 · 180ms · 11:52</span></div>
+      <div class="line"><span class="k">Create pet <span class="badge">HTTP</span></span><span class="v">201 · 245ms · 11:51</span></div>
+      <div class="line"><span class="k">GetUser <span class="badge">gRPC</span></span><span class="v">OK · 92ms · 11:50</span></div>
+      <div class="line"><span class="k">List MCP tools <span class="badge">MCP</span></span><span class="v">OK · 310ms · 11:49</span></div>
+      <div class="line"><span class="k">Echo socket <span class="badge">WS</span></span><span class="v">101 · 1.2s · 11:47</span></div>
+    </div>`,
+  env: `
+    <div class="reqhead">
+      <input class="nameinput" value="Staging" />
+      <button class="btn">Save</button>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-top:4px">Use {{variable}} in requests to inject values from the active environment.</div>
+    <div style="margin-top:8px"><div class="seg"><span class="on">Staging</span><span>+ New</span></div></div>
+    <div class="secttitle">VARIABLES</div>
+    <div class="kv">
+      <div class="kvhead"><span class="k">Key</span><span>Value</span></div>
+      <div class="line"><span class="k">baseUrl</span><span class="v">https://staging.api.petstore.example/v1</span></div>
+      <div class="line"><span class="k">apiKey</span><span class="v">sk-demo-xxxxx</span></div>
+    </div>`
+};
+
+const params = new URLSearchParams(location.search);
+const view = params.get('view') || 'http';
+document.getElementById('content').innerHTML = views[view] || views.http;
+if(view==='history'){document.querySelectorAll('.tab')[1].classList.add('on');document.querySelectorAll('.tab')[0].classList.remove('on');}
+if(view==='env'){document.querySelectorAll('.tab')[2].classList.add('on');document.querySelectorAll('.tab')[0].classList.remove('on');}
+if(view==='grpc'){
+  const reqRows=document.querySelectorAll('#reqlist .row');
+  reqRows.forEach(r=>r.classList.remove('active'));
+  reqRows[3].classList.add('active');
+}
+const statusMap={http:'Ready  |  HTTP 200 in 180ms',grpc:'Ready  |  gRPC OK in 92ms',history:'Ready  |  5 entries',env:'Ready  |  Staging environment'};
+document.getElementById('status').textContent=statusMap[view]||statusMap.http;
+</script>
+</body>
+</html>

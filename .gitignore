@@ -1,0 +1,41 @@
+# Go build and tool outputs
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+*.prof
+gopost
+/bin/
+/build/
+/dist/
+
+# Go workspace files (use per-project go.mod instead)
+go.work
+go.work.sum
+
+# Test and coverage artifacts
+coverage.out
+coverage.html
+
+# Local application data
+.gopost/
+*.db
+*.db-shm
+*.db-wal
+
+# Logs and temporary files
+*.log
+*.tmp
+*.swp
+
+# IDE and editor settings
+.idea/
+.vscode/
+*.iml
+
+# OS metadata
+.DS_Store
+Thumbs.db
